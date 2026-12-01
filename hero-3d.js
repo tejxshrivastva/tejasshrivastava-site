@@ -43,6 +43,7 @@ async function boot() {
   scene.add(pivot);
 
   // ---- layout: home position next to the "B" of the headline -------------------------------
+  const phoneMQ = matchMedia('(max-width:640px), (max-height:560px) and (orientation:landscape)');   // phones: centred, low
   let W = 1, H = 1, size = 180;
   const home = { x: 0, y: 0 };
   const pos = { x: 0, y: 0 }, vel = { x: 0, y: 0 };
@@ -65,17 +66,23 @@ async function boot() {
     const cap = 250 * Math.max(1, W / 1800);                       // bigger screens, bigger piece
     size = Math.min(Math.max(fs * 4.3, 120), cap, Math.max(110, W * 0.44), Math.max(110, H * 0.5));
     const b = firstCharRect();
-    if (b && b.width) {
+    const cta = hero.querySelector('.r-cta');
+    const pr = getComputedStyle(probe);                      // notch / rounded-corner insets (0 on most screens)
+    const padL = parseFloat(pr.paddingLeft) || 0, padR = parseFloat(pr.paddingRight) || 0;
+    const phone = phoneMQ.matches && !!cta;
+    if (phone) {
+      const c = cta.getBoundingClientRect();     // phones: centred above the call-to-action, sitting low (its tips just touch the link)
+      home.x = W / 2 + (padL - padR) / 2;
+      home.y = (c.top - hr.top) + 24 - size * 0.5;
+    } else if (b && b.width) {
       home.x = b.left - hr.left;                 // centred on the left edge of the "B"
       home.y = b.top - hr.top - size * 0.44;     // floating just above the headline
     } else { home.x = W * 0.2; home.y = H * 0.6; }
     const half = size * 0.5 + 6;
-    const pr = getComputedStyle(probe);                      // notch / rounded-corner insets (0 on most screens)
-    home.x = Math.min(Math.max(home.x, half + (parseFloat(pr.paddingLeft) || 0)), W - half - (parseFloat(pr.paddingRight) || 0));   // keep the whole piece on screen
+    home.x = Math.min(Math.max(home.x, half + padL), W - half - padR);   // keep the whole piece on screen
     home.y = Math.min(Math.max(home.y, half), H - half);
     // on narrow screens the headline fills the width: lift the piece clear of the call-to-action link
-    const cta = hero.querySelector('.r-cta');
-    if (cta) {
+    if (cta && !phone) {
       const c = cta.getBoundingClientRect();
       const cl = c.left - hr.left, cr = c.right - hr.left, ct = c.top - hr.top + 10, cb = c.bottom - hr.top - 10;
       if (home.x + size * 0.3 > cl - 8 && home.x - size * 0.3 < cr + 8 && home.y + size * 0.5 > ct - 8 && home.y - size * 0.5 < cb + 8) {
