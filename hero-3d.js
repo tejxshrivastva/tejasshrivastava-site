@@ -61,8 +61,8 @@ async function boot() {
     size = Math.min(Math.max(fs * 4.3, 120), 250);
     const b = firstCharRect();
     if (b && b.width) {
-      home.x = b.left - hr.left - size * 0.46;
-      home.y = b.top - hr.top + b.height * 0.1 - size * 0.12;
+      home.x = b.left - hr.left;                 // centred on the left edge of the "B"
+      home.y = b.top - hr.top - size * 0.44;     // floating just above the headline
     } else { home.x = W * 0.2; home.y = H * 0.6; }
     home.x = Math.min(Math.max(home.x, size * 0.5 + 6), W - size * 0.5 - 6);   // keep the whole piece on screen
     home.y = Math.min(Math.max(home.y, size * 0.5 + 6), H - size * 0.5 - 6);
