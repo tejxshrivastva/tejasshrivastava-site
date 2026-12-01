@@ -18,15 +18,14 @@ async function boot() {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.25;
+  renderer.toneMappingExposure = 1.1;
   layer.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  const key = new THREE.DirectionalLight(0xfff4e6, 2.6); key.position.set(-300, 400, 600); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xffd2c0, 1.6); rim.position.set(500, -100, -200); scene.add(rim);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9c4b8, 0.55));   // soft fill so no side goes black
+  const key = new THREE.DirectionalLight(0xfff4e6, 1.8); key.position.set(-300, 400, 600); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffd2c0, 1.0); rim.position.set(500, -100, -200); scene.add(rim);
 
   const FOV = 24;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 10, 6000);
@@ -38,7 +37,7 @@ async function boot() {
   const ctr = box.getCenter(new THREE.Vector3());
   const dim = box.getSize(new THREE.Vector3());
   model.position.sub(ctr);
-  model.traverse((o) => { if (o.isMesh && o.material) { o.material.envMapIntensity = 2.0; o.material.metalness = 0.8; o.material.roughness = Math.min(o.material.roughness, 0.6); } });
+  model.traverse((o) => { if (o.isMesh && o.material) { o.material.envMapIntensity = 1.7; o.material.metalness = 1.0; o.material.roughness = Math.min(o.material.roughness, 0.6); } });
   pivot.add(model);
   scene.add(pivot);
 
