@@ -4,7 +4,8 @@
 const hero = document.getElementById('top');
 const layer = hero && hero.querySelector('.r-3d');
 
-if (hero && layer && 'noModule' in HTMLScriptElement.prototype) {
+const lean = navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || ''));
+if (hero && layer && !lean && 'noModule' in HTMLScriptElement.prototype) {   // skip the 3 MB model on data-saver / 2G
   const go = () => setTimeout(() => boot().catch(() => {}), 400);
   if (document.readyState === 'complete') go(); else addEventListener('load', go);
 }
@@ -47,6 +48,9 @@ async function boot() {
   const pos = { x: 0, y: 0 }, vel = { x: 0, y: 0 };
   let placed = false;
   const h1 = hero.querySelector('.r-hero-h1') || hero.querySelector('h1');
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)';
+  hero.appendChild(probe);
 
   function firstCharRect() {
     if (!h1) return null;
@@ -58,21 +62,33 @@ async function boot() {
   function measure() {
     const hr = hero.getBoundingClientRect();
     const fs = h1 ? parseFloat(getComputedStyle(h1).fontSize) || 40 : 40;
-    size = Math.min(Math.max(fs * 4.3, 120), 250);
+    const cap = 250 * Math.max(1, W / 1800);                       // bigger screens, bigger piece
+    size = Math.min(Math.max(fs * 4.3, 120), cap, Math.max(110, W * 0.44), Math.max(110, H * 0.5));
     const b = firstCharRect();
     if (b && b.width) {
       home.x = b.left - hr.left;                 // centred on the left edge of the "B"
       home.y = b.top - hr.top - size * 0.44;     // floating just above the headline
     } else { home.x = W * 0.2; home.y = H * 0.6; }
-    home.x = Math.min(Math.max(home.x, size * 0.5 + 6), W - size * 0.5 - 6);   // keep the whole piece on screen
-    home.y = Math.min(Math.max(home.y, size * 0.5 + 6), H - size * 0.5 - 6);
+    const half = size * 0.5 + 6;
+    const pr = getComputedStyle(probe);                      // notch / rounded-corner insets (0 on most screens)
+    home.x = Math.min(Math.max(home.x, half + (parseFloat(pr.paddingLeft) || 0)), W - half - (parseFloat(pr.paddingRight) || 0));   // keep the whole piece on screen
+    home.y = Math.min(Math.max(home.y, half), H - half);
+    // on narrow screens the headline fills the width: lift the piece clear of the call-to-action link
+    const cta = hero.querySelector('.r-cta');
+    if (cta) {
+      const c = cta.getBoundingClientRect();
+      const cl = c.left - hr.left, cr = c.right - hr.left, ct = c.top - hr.top + 10, cb = c.bottom - hr.top - 10;
+      if (home.x + size * 0.3 > cl - 8 && home.x - size * 0.3 < cr + 8 && home.y + size * 0.5 > ct - 8 && home.y - size * 0.5 < cb + 8) {
+        home.y = Math.max(half, ct - 8 - size * 0.5);
+      }
+    }
     const s = size / dim.y;
     pivot.scale.setScalar(s);
     if (!placed) { pos.x = home.x; pos.y = home.y; placed = true; }
   }
   function resize() {
     W = hero.clientWidth; H = hero.clientHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, W < 700 ? 1.5 : 1.75));
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     camera.position.z = (H / 2) / Math.tan((FOV * Math.PI / 180) / 2);
