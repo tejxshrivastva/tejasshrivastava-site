@@ -18,7 +18,7 @@ async function boot() {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.25;
   layer.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -37,7 +37,7 @@ async function boot() {
   const ctr = box.getCenter(new THREE.Vector3());
   const dim = box.getSize(new THREE.Vector3());
   model.position.sub(ctr);
-  model.traverse((o) => { if (o.isMesh && o.material) { o.material.envMapIntensity = 1.7; o.material.metalness = 1.0; o.material.roughness = Math.min(o.material.roughness, 0.6); } });
+  model.traverse((o) => { if (o.isMesh && o.material) { o.material.envMapIntensity = 1.95; o.material.metalness = 1.0; o.material.roughness = Math.min(o.material.roughness, 0.6); } });
   pivot.add(model);
   scene.add(pivot);
 
