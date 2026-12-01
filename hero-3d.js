@@ -18,14 +18,14 @@ async function boot() {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.4;
   layer.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  const key = new THREE.DirectionalLight(0xfff1dc, 1.6); key.position.set(-300, 400, 600); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xffb8a0, 0.8); rim.position.set(500, -100, -200); scene.add(rim);
+  const key = new THREE.DirectionalLight(0xfff4e6, 3.2); key.position.set(-300, 400, 600); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffd2c0, 1.6); rim.position.set(500, -100, -200); scene.add(rim);
 
   const FOV = 24;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 10, 6000);
@@ -37,7 +37,7 @@ async function boot() {
   const ctr = box.getCenter(new THREE.Vector3());
   const dim = box.getSize(new THREE.Vector3());
   model.position.sub(ctr);
-  model.traverse((o) => { if (o.isMesh && o.material) { o.material.envMapIntensity = 1.25; } });
+  model.traverse((o) => { if (o.isMesh && o.material) { o.material.envMapIntensity = 2.3; o.material.metalness = 0.92; o.material.roughness = Math.min(o.material.roughness, 0.75); } });
   pivot.add(model);
   scene.add(pivot);
 
@@ -61,7 +61,7 @@ async function boot() {
     size = Math.min(Math.max(fs * 4.3, 120), 250);
     const b = firstCharRect();
     if (b && b.width) {
-      home.x = b.left - hr.left - size * 0.2;
+      home.x = b.left - hr.left - size * 0.32;
       home.y = b.top - hr.top + b.height * 0.1 - size * 0.12;
     } else { home.x = W * 0.2; home.y = H * 0.6; }
     home.x = Math.min(Math.max(home.x, size * 0.5 + 6), W - size * 0.5 - 6);   // keep the whole piece on screen
