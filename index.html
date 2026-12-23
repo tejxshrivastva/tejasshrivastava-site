@@ -378,6 +378,7 @@ document.fonts&&document.fonts.ready&&document.fonts.ready.then(start),setTimeou
 var W=window,N=navigator,KEY="fxSlowUntil",off=!1,why="",dbg=/[?&]fx=slow\b/.test(location.search);
 function st(){try{return W.localStorage}catch(e){return null}}
 try{
+  if(/[?&]fx=on\b/.test(location.search)){try{var s0=st();s0&&s0.removeItem(KEY)}catch(e){}}
   if(/[?&]fx=off\b/.test(location.search)){off=!0;why="forced"}
   else if(W.matchMedia&&W.matchMedia("(prefers-reduced-motion: reduce)").matches){off=!0;why="reduced-motion"}
   else{
@@ -395,7 +396,7 @@ function weak(gl){
     return!!x&&WEAK.test(String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)||""));
   }catch(e){return!1}
 }
-function slow(){off=!0;try{var s=st();s&&s.setItem(KEY,String(Date.now()+864e5))}catch(e){}}
+function slow(){off=!0;try{var s=st();s&&s.setItem(KEY,String(Date.now()+18e5))}catch(e){}}
 var hid=0;
 try{document.addEventListener("visibilitychange",function(){hid=performance.now()})}catch(e){}
 function guard(){
@@ -407,7 +408,7 @@ function guard(){
     f++;
     if(ts-start<1500){t0=ts;f=0;return!1}
     var el=ts-t0;
-    if(el>=1500){var fps=f*1e3/el;if(fps<22){if(++strikes>=3){slow();return!0}}else strikes=0;t0=ts;f=0}
+    if(el>=1500){var fps=f*1e3/el;if(fps<22){if(++strikes>=5){slow();return!0}}else strikes=0;t0=ts;f=0}
     return!1;
   }
   g.reset=function(){t0=0;f=0};
